@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">El Colgado</string>
+    <string name="registro_atajo_corto">Enviar registro</string>
+    <string name="registro_atajo_largo">Enviar registro (para revisar errores)</string>
+    <!-- Nombres fáciles de decirle al asistente del celular. -->
+    <string name="colgar_duda">Colgar duda</string>
+    <string name="colgar_duda_corto">Duda</string>
+    <string name="colgar_duda_descripcion">Graba una duda para revisarla después</string>
+    <string name="guardar_direccion">Guardar dirección</string>
+    <string name="guardar_direccion_corto">Dirección</string>
+    <string name="guardar_direccion_descripcion">Guarda el sitio donde estás, con el nombre que le digas</string>
+</resources>

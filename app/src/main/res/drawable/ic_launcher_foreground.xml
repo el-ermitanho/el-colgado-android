@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono XII · El Colgado (Arcanos, duotono): el murciélago de docs/avatar.svg, simplificado. También es la pantalla de carga. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="56" android:scaleX="0.74" android:scaleY="0.74">
+        <!-- patas -->
+        <path android:pathData="M-6,-44 V-32 M6,-44 V-32"
+            android:strokeColor="#f4a582" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <!-- alas plegadas -->
+        <path android:pathData="M0,-36 C-16,-38 -29,-22 -28,2 L-24,14 L-17,6 H17 L24,14 L28,2 C29,-22 16,-38 0,-36 Z"
+            android:fillColor="#f4a582" />
+        <!-- pliegues de las alas -->
+        <path android:pathData="M0,-35 V-16 M-5,-34 C-15,-27 -20,-14 -20,4 M5,-34 C15,-27 20,-14 20,4"
+            android:strokeColor="#1f2a5c" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <!-- cabeza abajo -->
+        <group android:rotation="180">
+            <!-- cabeza y orejas -->
+            <path android:pathData="M-14,-9 C-22,-20 -22,-30 -17,-35 C-9,-31 -4,-25 -2,-18 H2 C4,-25 9,-31 17,-35 C22,-30 22,-20 14,-9 C18,-5 19,-1 19,1 C19,11 10,19 0,19 C-10,19 -19,11 -19,1 C-19,-1 -18,-5 -14,-9 Z"
+                android:strokeColor="#1f2a5c" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"
+                android:fillColor="#f4a582" />
+            <!-- interior de las orejas -->
+            <path android:pathData="M-14,-15 C-18,-21 -18,-26 -16,-29 C-11,-26 -8,-21 -7,-17 Z M14,-15 C18,-21 18,-26 16,-29 C11,-26 8,-21 7,-17 Z"
+                android:fillColor="#1f2a5c" />
+            <!-- cara -->
+            <path android:pathData="M0,-10 C-6,-14 -16.5,-12 -16.5,0 C-16.5,10 -8,15.5 0,15.5 C8,15.5 16.5,10 16.5,0 C16.5,-12 6,-14 0,-10 Z"
+                android:fillColor="#1f2a5c" />
+            <!-- ojos -->
+            <path android:pathData="M-14.0,-1 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0 Z M1.5999999999999996,-1 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0 Z"
+                android:fillColor="#f4a582" />
+            <!-- pupilas -->
+            <path android:pathData="M-10.1,-1 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0 Z M4.5,-1 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0 Z"
+                android:fillColor="#1f2a5c" />
+            <!-- nariz -->
+            <path android:pathData="M-3,6.5 H3 L0,9.5 Z"
+                android:fillColor="#f4a582" />
+            <!-- sonrisa -->
+            <path android:pathData="M-5,11 Q0,14 5,11"
+                android:strokeColor="#f4a582" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+    </group>
+</vector>

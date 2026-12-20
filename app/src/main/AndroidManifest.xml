@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Micrófono y ubicación se piden en la primera captura. La ubicación, solo con la app a la vista. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Para usar el micrófono de un audífono Bluetooth, que solo funciona en modo llamada. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+
+    <!-- Solo para descargar el mapa. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Android 11+: sin esto la app no ve el reconocedor, la voz que dice «Guardado», ni a Claude y El Carro. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <package android:name="com.anthropic.claude" />
+        <package android:name="io.github.el_ermitanho.elcarro.app" />
+    </queries>
+
+    <application
+        android:name=".ElColgadoApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/reglas_copia"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ElColgado">
+
+        <activity
+            android:name=".bandeja.BandejaActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/atajos" />
+        </activity>
+
+        <!-- Se ve sobre la pantalla de bloqueo, en su propia tarea: desde ahí no se llega a las notas. -->
+        <activity
+            android:name=".captura.CapturaActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
+
+        <!-- Los dos íconos propios. CapturaActivity sabe qué guardar por el nombre con que la abren.
+             Exportados para el lanzador; no reciben datos. -->
+        <activity-alias
+            android:name=".ColgarDuda"
+            android:exported="true"
+            android:icon="@mipmap/colgar_duda"
+            android:label="@string/colgar_duda"
+            android:roundIcon="@mipmap/colgar_duda"
+            android:targetActivity=".captura.CapturaActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".GuardarDireccion"
+            android:exported="true"
+            android:icon="@mipmap/guardar_direccion"
+            android:label="@string/guardar_direccion"
+            android:roundIcon="@mipmap/guardar_direccion"
+            android:targetActivity=".captura.CapturaActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Lo que abren el asistente, El Mazo y los ajustes de Android: INFO va antes que los tres íconos.
+             Exportada; solo mira qué app la abrió. -->
+        <activity
+            android:name=".accesos.EntradaActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+        </activity>
+
+        <!-- Widgets de 1×1. -->
+        <receiver
+            android:name=".accesos.WidgetDeDuda"
+            android:exported="false"
+            android:label="@string/colgar_duda">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_duda" />
+        </receiver>
+        <receiver
+            android:name=".accesos.WidgetDeDireccion"
+            android:exported="false"
+            android:label="@string/guardar_direccion">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_direccion" />
+        </receiver>
+
+        <!-- Mosaicos de ajustes rápidos. El permiso hace que solo el sistema pueda usarlos. -->
+        <service
+            android:name=".accesos.MosaicoDeDuda"
+            android:exported="true"
+            android:icon="@drawable/colgar_duda"
+            android:label="@string/colgar_duda"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".accesos.MosaicoDeDireccion"
+            android:exported="true"
+            android:icon="@drawable/guardar_direccion"
+            android:label="@string/guardar_direccion"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Arranca el registro con el proceso. No comparte datos. -->
+        <provider
+            android:name=".registro.RegistroInicio"
+            android:authorities="${applicationId}.registro"
+            android:exported="false"
+            android:initOrder="1000" />
+        <!-- Exportada a propósito: El Mazo la abre en cada app («Enviar registro»). No recibe datos. -->
+        <activity
+            android:name=".registro.EnviarRegistroActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+</manifest>
