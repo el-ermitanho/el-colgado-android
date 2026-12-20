@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Guardar dirección»: ícono, atajo, widget y mosaico (Android tiñe el mosaico de su color). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- pin con orejas de murciélago -->
+    <path android:pathData="M12,3.6 C7.6,3.6 4.4,6.8 4.4,11 C4.4,15.8 12,23 12,23 C12,23 19.6,15.8 19.6,11 C19.6,6.8 16.4,3.6 12,3.6 Z M12,14.2 A3.4,3.4 0 1,1 12,7.4 A3.4,3.4 0 1,1 12,14.2 Z"
+        android:fillColor="#F4A582" android:fillType="evenOdd" />
+    <path android:pathData="M4.9,9 C3.6,6.2 3.8,2.9 4.8,1 C7,1.8 8.9,3.2 9.8,4.6 Z M19.1,9 C20.4,6.2 20.2,2.9 19.2,1 C17,1.8 15.1,3.2 14.2,4.6 Z"
+        android:fillColor="#F4A582" />
+</vector>

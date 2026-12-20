@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pin de una duda en el mapa: colores al revés y una pregunta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp" android:height="48dp" android:viewportWidth="36" android:viewportHeight="48">
+    <path android:pathData="M18,2 a15,15 0 0,0 -15,15 c0,11 15,28 15,28 s15,-17 15,-28 a15,15 0 0,0 -15,-15 Z"
+        android:fillColor="#1F2A5C" android:strokeColor="#F4A582" android:strokeWidth="2.5" />
+    <path android:pathData="M13,13.5 a5,5 0 1,1 7.5,4.4 c-1.8,1 -2.5,2 -2.5,3.6"
+        android:strokeColor="#F4A582" android:strokeWidth="3" android:strokeLineCap="round" />
+    <path android:pathData="M16.2,26 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" android:fillColor="#F4A582" />
+</vector>

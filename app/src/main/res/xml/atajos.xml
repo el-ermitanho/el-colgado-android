@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que aparece al mantener presionado el ícono de la app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="colgar_duda"
+        android:enabled="true"
+        android:icon="@mipmap/colgar_duda"
+        android:shortcutShortLabel="@string/colgar_duda"
+        android:shortcutLongLabel="@string/colgar_duda_descripcion">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.el_ermitanho.elcolgado.app"
+            android:targetClass="io.github.el_ermitanho.elcolgado.app.ColgarDuda" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="guardar_direccion"
+        android:enabled="true"
+        android:icon="@mipmap/guardar_direccion"
+        android:shortcutShortLabel="@string/guardar_direccion"
+        android:shortcutLongLabel="@string/guardar_direccion_descripcion">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.el_ermitanho.elcolgado.app"
+            android:targetClass="io.github.el_ermitanho.elcolgado.app.GuardarDireccion" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="enviar_registro"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/registro_atajo_corto"
+        android:shortcutLongLabel="@string/registro_atajo_largo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.el_ermitanho.elcolgado.app"
+            android:targetClass="io.github.el_ermitanho.elcolgado.app.registro.EnviarRegistroActivity" />
+    </shortcut>
+</shortcuts>
