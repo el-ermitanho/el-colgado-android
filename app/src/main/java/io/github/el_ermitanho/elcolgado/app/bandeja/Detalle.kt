@@ -30,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.el_ermitanho.arcanos.ui.ArcanosEspacios
 import io.github.el_ermitanho.elcolgado.logica.Compartir
 import io.github.el_ermitanho.elcolgado.logica.EstadoTexto
 import io.github.el_ermitanho.elcolgado.logica.Nota
@@ -69,13 +69,13 @@ internal fun Detalle(nota: Nota, vm: BandejaViewModel) {
     }
 
     Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.verticalScroll(rememberScrollState()).padding(ArcanosEspacios.Esp4),
+        verticalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp3),
     ) {
         TextButton(vm::volver) { Text("‹ Volver") }
         Text(encabezado(nota), style = MaterialTheme.typography.titleMedium)
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
             if (nota.milis > 0) {
                 if (sonando) Button(vm::callar) { Text("Detener") }
                 else Button({ vm.escuchar(nota.id) }) { Text("Escuchar (${(nota.milis + 999) / 1000} s)") }
@@ -94,7 +94,7 @@ internal fun Detalle(nota: Nota, vm: BandejaViewModel) {
             Text("Dictado: «${nota.texto}»", style = MaterialTheme.typography.bodySmall)
         }
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
             Tipo.entries.forEach { t ->
                 FilterChip(nota.tipo == t, {
                     vm.cambiar(nota.id) { it.corregida(titulo ?: it.titulo, t, it.porComprobar) }
@@ -108,7 +108,7 @@ internal fun Detalle(nota: Nota, vm: BandejaViewModel) {
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(nota.porComprobar, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                Checkbox(nota.porComprobar, onCheckedChange = null, modifier = Modifier.padding(ArcanosEspacios.Esp3))
                 Text("Por comprobar")
             }
             OutlinedTextField(
@@ -133,12 +133,12 @@ internal fun Detalle(nota: Nota, vm: BandejaViewModel) {
         val buscable = direccion && escrito.isNotBlank()
         if (punto != null || buscable) {
             Text("Llevar a El Carro", style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
                 if (punto != null) Button({ llevarAElCarro(context, nota, Compartir.geoDelPunto(punto)) }) { Text("Ir al punto") }
                 if (buscable) OutlinedButton({ llevarAElCarro(context, nota, Compartir.geoDelTexto(escrito.trim())) }) { Text("Buscar el texto") }
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
             if (nota.punto != null) OutlinedButton({ vm.abrir(BandejaViewModel.MAPA) }) { Text("Ver en el mapa") }
             OutlinedButton({ confirmarBorrado = true }) { Text("Borrar") }
         }
@@ -169,7 +169,7 @@ private fun PreguntarUbicacion(cerrar: () -> Unit, enviar: (Boolean) -> Unit) {
                     Modifier.fillMaxWidth().toggleable(incluir, role = Role.Checkbox) { incluir = it },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(incluir, onCheckedChange = null, modifier = Modifier.padding(12.dp))
+                    Checkbox(incluir, onCheckedChange = null, modifier = Modifier.padding(ArcanosEspacios.Esp3))
                     Text("Incluir la ubicación")
                 }
             }

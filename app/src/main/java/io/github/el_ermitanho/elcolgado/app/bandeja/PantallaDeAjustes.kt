@@ -15,14 +15,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.el_ermitanho.arcanos.ui.ArcanosEspacios
 import kotlin.math.roundToInt
 
 @Composable
 internal fun PantallaDeAjustes(vm: BandejaViewModel) {
     val tiempos by vm.tiempos.collectAsStateWithLifecycle()
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(ArcanosEspacios.Esp4), verticalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp3)) {
         TextButton(vm::volver) { Text("‹ Volver") }
         Text("Ajustes", style = MaterialTheme.typography.headlineSmall)
         Segundos("Terminar tras un silencio de", tiempos.silencio, 1..8, paso = 1) { vm.cambiarTiempos(tiempos.copy(silencio = it)) }

@@ -21,12 +21,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import io.github.el_ermitanho.arcanos.ui.ArcanosEspacios
 import io.github.el_ermitanho.elcolgado.app.R
 import io.github.el_ermitanho.elcolgado.logica.Nota
 import io.github.el_ermitanho.elcolgado.logica.Tipo
@@ -45,14 +46,14 @@ import org.osmdroid.views.overlay.Marker
 internal fun Mapa(notas: List<Nota>, abrir: (String) -> Unit, volver: () -> Unit) {
     val ubicadas = remember(notas) { notas.filter { it.punto != null } }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(ArcanosEspacios.Esp2), verticalAlignment = Alignment.CenterVertically) {
             TextButton(volver) { Text("‹ Volver") }
             Text(if (ubicadas.isEmpty()) "Ninguna nota tiene ubicación" else "Toca un pin para abrir la nota")
         }
         if (ubicadas.isNotEmpty()) Puntos(ubicadas, abrir, Modifier.weight(1f).fillMaxWidth().clipToBounds())
         Text(
             "© Colaboradores de OpenStreetMap. El mapa se descarga de internet: su servidor sabe qué zona miras, no tus notas.",
-            Modifier.padding(12.dp, 6.dp), style = MaterialTheme.typography.bodySmall,
+            Modifier.padding(ArcanosEspacios.Esp3, 6.dp), style = MaterialTheme.typography.bodySmall,
         )
     }
 }
@@ -108,7 +109,7 @@ private fun Puntos(notas: List<Nota>, abrir: (String) -> Unit, modifier: Modifie
         text = {
             LazyColumn {
                 items(juntas, key = { it.id }) { nota ->
-                    Column(Modifier.fillMaxWidth().clickable { juntas = emptyList(); abrirActual(nota.id) }.padding(vertical = 12.dp)) {
+                    Column(Modifier.fillMaxWidth().clickable { juntas = emptyList(); abrirActual(nota.id) }.padding(vertical = ArcanosEspacios.Esp3)) {
                         Text(encabezado(nota), style = MaterialTheme.typography.labelMedium)
                         Text(contenido(nota), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }

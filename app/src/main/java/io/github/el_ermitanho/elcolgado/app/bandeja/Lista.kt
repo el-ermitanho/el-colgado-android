@@ -29,10 +29,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.el_ermitanho.arcanos.ui.ArcanosEspacios
 import io.github.el_ermitanho.elcolgado.app.voz.Cola
 import io.github.el_ermitanho.elcolgado.app.voz.Idioma
 import io.github.el_ermitanho.elcolgado.logica.Bandeja
@@ -51,12 +52,12 @@ internal fun Lista(notas: List<Nota>, vm: BandejaViewModel, capturar: (Opcion) -
     }
 
     Column {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("El Colgado", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+        Row(Modifier.fillMaxWidth().padding(start = ArcanosEspacios.Esp4, end = ArcanosEspacios.Esp2, top = ArcanosEspacios.Esp2), verticalAlignment = Alignment.CenterVertically) {
+            Text("El Colgado", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             TextButton({ vm.abrir(BandejaViewModel.MAPA) }) { Text("Mapa") }
             TextButton({ vm.abrir(BandejaViewModel.AJUSTES) }) { Text("Ajustes") }
         }
-        Row(Modifier.padding(16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(ArcanosEspacios.Esp4, ArcanosEspacios.Esp2), horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp3)) {
             val grande = Modifier.weight(1f).heightIn(min = 64.dp)
             Button({ capturar(Opcion.DUDA) }, grande) { Text("Colgar duda", textAlign = TextAlign.Center) }
             OutlinedButton({ capturar(Opcion.DIRECCION) }, grande) { Text("Guardar dirección", textAlign = TextAlign.Center) }
@@ -68,12 +69,12 @@ internal fun Lista(notas: List<Nota>, vm: BandejaViewModel, capturar: (Opcion) -
             }
         }
         OutlinedTextField(
-            busqueda, { busqueda = it }, Modifier.fillMaxWidth().padding(16.dp, 8.dp),
+            busqueda, { busqueda = it }, Modifier.fillMaxWidth().padding(ArcanosEspacios.Esp4, ArcanosEspacios.Esp2),
             placeholder = { Text("Buscar") }, singleLine = true,
             trailingIcon = { if (busqueda.isNotEmpty()) TextButton({ busqueda = "" }) { Text("Quitar") } },
         )
         if (pestana != Pestana.DIRECCIONES) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ArcanosEspacios.Esp4), Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
                 FilterChip(tipo == null, { tipo = null }, { Text("Todas") })
                 (Tipo.entries - Tipo.DIRECCION).forEach { t ->
                     FilterChip(tipo == t, { tipo = if (tipo == t) null else t }, { Text(t.nombre) })
@@ -84,7 +85,7 @@ internal fun Lista(notas: List<Nota>, vm: BandejaViewModel, capturar: (Opcion) -
             items(visibles, key = { it.id }) { Fila(it) { vm.abrir(it.id) } }
             if (visibles.isEmpty()) item {
                 val buscando = busqueda.isNotBlank() || (tipo != null && pestana != Pestana.DIRECCIONES)
-                Text(if (buscando) "Nada coincide." else vacia(pestana), Modifier.padding(16.dp))
+                Text(if (buscando) "Nada coincide." else vacia(pestana), Modifier.padding(ArcanosEspacios.Esp4))
             }
         }
     }
@@ -99,7 +100,7 @@ private fun vacia(pestana: Pestana) = when (pestana) {
 @Composable
 private fun Fila(nota: Nota, abrir: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = abrir)) {
-        Column(Modifier.padding(16.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(ArcanosEspacios.Esp4, ArcanosEspacios.Esp3), verticalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp1)) {
             Text(encabezado(nota), style = MaterialTheme.typography.labelMedium)
             Text(contenido(nota), style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text(lugar(nota), style = MaterialTheme.typography.bodySmall)
@@ -113,14 +114,14 @@ private fun FaltaElIdioma(cola: Cola) {
     val idioma by cola.idioma.collectAsStateWithLifecycle()
     when (val i = idioma) {
         null, is Idioma.Listo -> Unit
-        is Idioma.PorDescargar -> Column(Modifier.padding(horizontal = 16.dp)) {
+        is Idioma.PorDescargar -> Column(Modifier.padding(horizontal = ArcanosEspacios.Esp4)) {
             Text("Falta descargar el español para pasar el audio a texto. Mientras tanto, las notas guardan el audio.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp2)) {
                 OutlinedButton({ cola.descargarIdioma(i.codigo) }) { Text("Descargar") }
                 OutlinedButton(cola::atender) { Text("Ya se descargó") }
             }
         }
         is Idioma.NoDisponible ->
-            Text("El celular no ofrece español sin internet (${i.motivo}). Las notas guardan el audio.", Modifier.padding(horizontal = 16.dp))
+            Text("El celular no ofrece español sin internet (${i.motivo}). Las notas guardan el audio.", Modifier.padding(horizontal = ArcanosEspacios.Esp4))
     }
 }

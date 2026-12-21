@@ -6,6 +6,15 @@ plugins {
 // El CI pasa el número de commits (-PversionCodeCi). La firma de publicación llega en la etapa 5.
 val versionCodeCi = findProperty("versionCodeCi")?.toString()?.toIntOrNull()
 
+// Arcanos UI: tema y recursos desde el submódulo
+val arcanosUi = rootProject.file("tema/arcanos-ui/salidas/android")
+androidComponents {
+    onVariants { variante ->
+        variante.sources.kotlin?.addStaticSourceDirectory(arcanosUi.path)
+        variante.sources.res?.addStaticSourceDirectory(arcanosUi.resolve("res").path)
+    }
+}
+
 android {
     namespace = "io.github.el_ermitanho.elcolgado.app"
     // Compose 1.13 exige compilar contra Android 37.1 (API menor de la QPR).
@@ -43,5 +52,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui.text.google.fonts)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

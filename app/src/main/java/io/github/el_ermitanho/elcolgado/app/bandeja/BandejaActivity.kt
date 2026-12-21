@@ -2,6 +2,7 @@ package io.github.el_ermitanho.elcolgado.app.bandeja
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -15,9 +16,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.el_ermitanho.arcanos.ui.ArcanosTema
 import io.github.el_ermitanho.elcolgado.app.captura.CapturaActivity
-import io.github.el_ermitanho.elcolgado.app.ui.TemaElColgado
-import io.github.el_ermitanho.elcolgado.app.ui.pantallaCompleta
+import io.github.el_ermitanho.elcolgado.app.ui.tema.familias
 import io.github.el_ermitanho.elcolgado.logica.Opcion
 
 /** Pantalla principal: la bandeja y lo que se abre desde ella. */
@@ -26,9 +27,9 @@ class BandejaActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pantallaCompleta()
+        enableEdgeToEdge()
         setContent {
-            TemaElColgado {
+            ArcanosTema(familias = familias) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.safeDrawingPadding()) {
                         Pantallas(vm) { startActivity(CapturaActivity.intent(this@BandejaActivity, it)) }
