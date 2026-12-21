@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -27,17 +29,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import io.github.el_ermitanho.arcanos.ui.Arcanos
+import io.github.el_ermitanho.arcanos.ui.ArcanosEspacios
+import io.github.el_ermitanho.arcanos.ui.ArcanosTema
 import io.github.el_ermitanho.elcolgado.app.captura.CapturaViewModel.Estado
 import io.github.el_ermitanho.elcolgado.app.ubicacion.Ubicador
-import io.github.el_ermitanho.elcolgado.app.ui.TemaElColgado
-import io.github.el_ermitanho.elcolgado.app.ui.pantallaCompleta
+import io.github.el_ermitanho.elcolgado.app.ui.tema.familias
 import io.github.el_ermitanho.elcolgado.logica.Opcion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -59,10 +63,12 @@ class CapturaActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         opcion = opcionDe(intent)
-        pantallaCompleta()
+        // Siempre en noche, como la pantalla de carga: se usa de reojo y sobre la pantalla de bloqueo.
+        val barra = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barra, navigationBarStyle = barra)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
-            TemaElColgado {
+            ArcanosTema(oscuro = true, familias = familias) {
                 val estado by vm.estado.collectAsStateWithLifecycle()
                 LaunchedEffect(estado) { if (estado == Estado.Cerrar) finish() }
                 Pantalla(opcion, estado) { if (estado is Estado.Lista) finish() else vm.detener() }
@@ -135,14 +141,18 @@ class CapturaActivity : ComponentActivity() {
 
 @Composable
 private fun Pantalla(opcion: Opcion, estado: Estado, tocar: () -> Unit) {
-    Surface(Modifier.fillMaxSize().clickable(onClickLabel = "Terminar", onClick = tocar)) {
+    Surface(
+        Modifier.fillMaxSize().clickable(onClickLabel = "Terminar", onClick = tocar),
+        color = Arcanos.colores.noche,
+        contentColor = Arcanos.colores.durazno,
+    ) {
         Column(
-            Modifier.padding(32.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            Modifier.padding(ArcanosEspacios.Esp8),
+            verticalArrangement = Arrangement.spacedBy(ArcanosEspacios.Esp6, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val direccion = opcion == Opcion.DIRECCION
-            Text(if (direccion) "Guardar dirección" else "Colgar duda", style = MaterialTheme.typography.titleLarge)
+            Text(if (direccion) "Guardar dirección" else "Colgar duda", style = MaterialTheme.typography.headlineSmall)
             Text(
                 when (estado) {
                     Estado.Preparando -> "Espera el pitido…"
@@ -152,6 +162,7 @@ private fun Pantalla(opcion: Opcion, estado: Estado, tocar: () -> Unit) {
                     Estado.Cerrar -> ""
                 },
                 style = MaterialTheme.typography.displayMedium, textAlign = TextAlign.Center,
+                color = if (estado is Estado.Lista && !estado.bien) MaterialTheme.colorScheme.error else Color.Unspecified,
             )
             if (estado == Estado.Grabando) Text("Termina al callarte o al tocar la pantalla", textAlign = TextAlign.Center)
         }
