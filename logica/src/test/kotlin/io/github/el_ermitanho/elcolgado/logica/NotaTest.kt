@@ -141,4 +141,19 @@ class NotaTest {
         assertFalse(muda.corregida("torre", Tipo.NOTA, false).transcrita("").vacia)
         assertFalse(muda.respondida("algo").transcrita("").vacia)
     }
+
+    @Test fun `una direccion dictada como duda avisa si quedo sin punto`() {
+        val dictada = duda.grabada(1, true).transcrita("Dirección, taller")
+        assertEquals(Desenlace.SIN_PUNTO, Desenlace.de(dictada.conPunto(nada)))
+        assertEquals(Desenlace.DIRECCION_GUARDADA, Desenlace.de(dictada.conPunto(aqui)))
+    }
+
+    @Test fun `solo se corrige lo dicho cuando resulto peor`() {
+        val dictada = duda.grabada(1, true).transcrita("Dirección, taller")
+        val vista = duda.grabada(1, true).transcrita("Vista, torre")
+        assertEquals(Desenlace.SIN_PUNTO, Desenlace.GUARDADO.correccion(dictada.conPunto(nada)))
+        assertEquals(null, Desenlace.GUARDADO.correccion(dictada.conPunto(aqui)))
+        assertEquals(null, Desenlace.GUARDADO.correccion(vista.conPunto(nada)))
+        assertEquals(null, Desenlace.SIN_PUNTO.correccion(dictada.conPunto(nada)))
+    }
 }
