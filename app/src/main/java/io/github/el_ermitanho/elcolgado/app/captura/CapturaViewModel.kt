@@ -16,6 +16,7 @@ import io.github.el_ermitanho.elcolgado.logica.EstadoTexto
 import io.github.el_ermitanho.elcolgado.logica.FinPorSilencio
 import io.github.el_ermitanho.elcolgado.logica.Nota
 import io.github.el_ermitanho.elcolgado.logica.Opcion
+import io.github.el_ermitanho.elcolgado.logica.Tipo
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,10 +67,11 @@ class CapturaViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         if (empezada) return
         empezada = true
         val mia = vuelta
+        val captura = ++ultima
         app.alcance.launch {
             val avisos = Avisos(app)
             try {
-                capturar(opcion, avisos)
+                capturar(opcion, avisos, captura)
             } finally {
                 avisos.cerrar()
                 // Si ya empezó otra, la pantalla es de ella.
@@ -82,7 +84,7 @@ class CapturaViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         seguir = false
     }
 
-    private suspend fun capturar(opcion: Opcion, avisos: Avisos) {
+    private suspend fun capturar(opcion: Opcion, avisos: Avisos, captura: Int) {
         val nota = try {
             app.notas.crear(opcion)
         } catch (e: IOException) {
@@ -104,16 +106,19 @@ class CapturaViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
         transcribir(nota.id)
 
+        var dicho: Desenlace? = null
         if (microfono.bluetooth && grabacion?.muda == true) {
             microfono.anotarFallo()
             contestar(avisos, "El Bluetooth no pasó tu voz. La próxima vez usaré el micrófono del celular", bien = false)
         } else {
             // En una dirección lo esencial es el punto: se espera para no decir «guardada» sin tenerlo.
-            if (opcion == Opcion.DIRECCION) ubicacion.join()
-            val desenlace = when {
-                grabacion == null && opcion == Opcion.DUDA -> null
-                else -> Desenlace.de(app.notas.buscar(nota.id) ?: guardada ?: nota)
+            var actual = app.notas.buscar(nota.id) ?: guardada ?: nota
+            if (actual.tipo == Tipo.DIRECCION) {
+                ubicacion.join()
+                actual = app.notas.buscar(nota.id) ?: actual
             }
+            val desenlace = if (grabacion == null && opcion == Opcion.DUDA) null else Desenlace.de(actual)
+            dicho = desenlace
             Registro.evento("CAPTURA", "terminada", "id" to nota.id, "opcion" to opcion, "desenlace" to desenlace)
             contestar(avisos, desenlace?.frase ?: "No pude grabar", desenlace?.bien == true)
         }
@@ -121,6 +126,13 @@ class CapturaViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         ubicacion.join()
         withTimeoutOrNull((grabacion?.milis ?: 0) + ESPERA_TEXTO) {
             app.notas.todas.first { todas -> todas.none { it.id == nota.id && it.estadoTexto == EstadoTexto.PENDIENTE } }
+        }
+        // Solo el texto revela que una duda era una dirección. Si ya se graba otra, hablar se metería en su audio.
+        val correccion = app.notas.buscar(nota.id)?.let { dicho?.correccion(it) }
+        if (correccion != null && captura == ultima) {
+            contestada = false
+            Registro.evento("CAPTURA", "corregida", "id" to nota.id, "desenlace" to correccion)
+            contestar(avisos, correccion.frase, correccion.bien)
         }
     }
 
@@ -161,5 +173,8 @@ class CapturaViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     private companion object {
         const val ESPERA_TEXTO = 8_000L
+
+        /** La captura más reciente de la app, aunque sea de otra pantalla. Solo se toca en el hilo principal. */
+        var ultima = 0
     }
 }
