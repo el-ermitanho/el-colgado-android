@@ -2,7 +2,7 @@
 
 App Android para guardar con la voz, sin mirar la pantalla, una **duda** que revisar después o la **dirección** donde estás.
 
-**Estado:** etapa 4. Graba, ubica, guarda, transcribe y clasifica; las notas se escuchan, corrigen, resuelven, ven en el mapa y envían a Claude o a El Carro. Faltan las actualizaciones.
+**Estado:** etapa 5. Graba, ubica, guarda, transcribe y clasifica; las notas se escuchan, corrigen, resuelven, ven en el mapa y envían a Claude o a El Carro. Se actualiza desde El Mazo.
 
 «Colgar duda» y «Guardar dirección» tienen cada una su ícono, atajo, widget de 1×1 y mosaico de ajustes rápidos.
 
@@ -23,4 +23,5 @@ El APK queda en `app/build/outputs/apk/debug/`.
 
 ## Documentación
 
-[Arquitectura, amenazas y decisiones](docs/arquitectura/README.md)
+- [Arquitectura, amenazas y decisiones](docs/arquitectura/README.md)
+- [Publicación y actualizaciones](docs/ota.md)
