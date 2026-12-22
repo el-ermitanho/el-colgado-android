@@ -3,8 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// El CI pasa el número de commits (-PversionCodeCi). La firma de publicación llega en la etapa 5.
+// El CI pasa el número de commits (-PversionCodeCi) y la llave de publicación por variables de entorno.
+// En el PC el release queda sin firmar.
 val versionCodeCi = findProperty("versionCodeCi")?.toString()?.toIntOrNull()
+val llaveDePublicacion = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { file(it).exists() }
 
 // Arcanos UI: tema y recursos desde el submódulo
 val arcanosUi = rootProject.file("tema/arcanos-ui/salidas/android")
@@ -30,6 +32,22 @@ android {
         targetSdk = 36
         versionCode = versionCodeCi ?: 1
         versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (llaveDePublicacion != null) {
+            create("release") {
+                storeFile = file(llaveDePublicacion)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (llaveDePublicacion != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     compileOptions {

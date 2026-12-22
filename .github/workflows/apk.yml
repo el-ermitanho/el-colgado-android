@@ -1,6 +1,6 @@
 name: APK
 
-# Solo prueba y compila. La firma y la publicación OTA se agregan en la etapa 5, cuando existan los secretos.
+# En un PR solo prueba y compila. En main, además, firma y publica para El Mazo (docs/ota.md).
 on:
   push:
     branches: [main]
@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: apk-${{ github.ref }}
-  cancel-in-progress: true
+  # Una publicación a medias no se cancela.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   APP_ID: io.github.el_ermitanho.elcolgado.app
@@ -22,6 +23,8 @@ jobs:
   compilar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      code: ${{ steps.version.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,3 +58,112 @@ jobs:
         with:
           name: el-colgado-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  # Trabajo aparte: los secretos solo existen aquí, y solo después de pasar las pruebas.
+  publicar:
+    needs: compilar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_NOMBRE: "El Colgado"
+      ASSET_NAME: el-colgado.apk
+      PAGES_REPO: el-ermitanho/el-ermitanho.github.io
+      OTA_RELEASE_TAG: el-colgado-ultima
+      VERSION_CODE: ${{ needs.compilar.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Preparar llave de publicación
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          PAGES_PUSH_TOKEN: ${{ secrets.PAGES_PUSH_TOKEN }}
+        run: |
+          for nombre in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD PAGES_PUSH_TOKEN; do
+            if [ -z "${!nombre}" ]; then
+              echo "::error::Falta el secreto $nombre. Pasos en docs/ota.md."
+              exit 1
+            fi
+          done
+          llave="$RUNNER_TEMP/publicacion.jks"
+          (umask 077; printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$llave")
+          echo "RELEASE_KEYSTORE_PATH=$llave" >> "$GITHUB_ENV"
+
+      - name: APK firmado
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PversionCodeCi="$VERSION_CODE"
+
+      - name: Borrar llave temporal
+        if: always()
+        run: rm -f "$RUNNER_TEMP/publicacion.jks"
+
+      - name: Verificar firma, paquete y versión
+        id: apk
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          bash herramientas/verificar-apk.sh "$apk" "$APP_ID" "$VERSION_CODE"
+          cp "$apk" "$ASSET_NAME"
+
+      - name: Publicar APK
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_PUSH_TOKEN }}
+        run: |
+          if ! gh release view "$OTA_RELEASE_TAG" --repo "$PAGES_REPO" >/dev/null 2>&1; then
+            gh release create "$OTA_RELEASE_TAG" \
+              --repo "$PAGES_REPO" \
+              --title "$APP_NOMBRE (OTA)" \
+              --notes "APK firmado de $APP_NOMBRE para actualizar desde El Mazo." \
+              --prerelease \
+              --target main
+          fi
+          gh release upload "$OTA_RELEASE_TAG" "$ASSET_NAME" --repo "$PAGES_REPO" --clobber
+
+      - name: Actualizar versions.json
+        env:
+          PAGES_PUSH_TOKEN: ${{ secrets.PAGES_PUSH_TOKEN }}
+          CODE: ${{ steps.apk.outputs.code }}
+          NAME: ${{ steps.apk.outputs.name }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+          MINSDK: ${{ steps.apk.outputs.minsdk }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/$PAGES_REPO/releases/download/$OTA_RELEASE_TAG/$ASSET_NAME"
+          fecha=$(git log -1 --format=%cI)
+          notas=$(git log -1 --no-merges --format=%s | cut -c1-200)
+          git clone -q --depth 1 "https://x-access-token:${PAGES_PUSH_TOKEN}@github.com/${PAGES_REPO}.git" "$RUNNER_TEMP/pages"
+          herramienta="$PWD/herramientas/upsert-versions.sh"
+          cd "$RUNNER_TEMP/pages"
+          rama=$(git rev-parse --abbrev-ref HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Otra app puede publicar a la vez: si el push choca, se parte de lo último y se repite.
+          for intento in 1 2 3; do
+            bash "$herramienta" versions.json "$APP_ID" "$APP_NOMBRE" "$CODE" "$NAME" "$url" "$SHA256" "$MINSDK" "$fecha" "$notas"
+            git add versions.json
+            git commit -q -m "versions.json: $APP_ID $NAME ($CODE)"
+            if git push -q origin "HEAD:$rama"; then exit 0; fi
+            sleep $((intento * 5))
+            git fetch -q --depth 1 origin "$rama"
+            git reset -q --hard FETCH_HEAD
+          done
+          echo "::error::No se pudo actualizar versions.json."
+          exit 1
